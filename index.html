@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>บัญชีรายรับ-รายจ่าย</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #e8dccb;
+            margin: 0;
+            padding: 30px;
+            color: #4b3621;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: #f8f3eb;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px #b8a58d;
+        }
+
+        h1, h2 {
+            text-align: center;
+        }
+
+        .form {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        input, select, button {
+            padding: 10px;
+            border: 1px solid #a68a6d;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        input, select {
+            background: white;
+        }
+
+        button {
+            background: #795548;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #5d4037;
+        }
+
+        .search {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 20px 0;
+        }
+
+        .summary {
+            display: flex;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .summary div {
+            flex: 1;
+            background: #dfcdb8;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        ul {
+            padding: 0;
+        }
+
+        li {
+            list-style: none;
+            background: white;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border-left: 5px solid #795548;
+        }
+
+        .clear {
+            width: 100%;
+            background: #8d6e63;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🌿 บัญชีรายรับ-รายจ่าย</h1>
+
+    <!-- เพิ่มรายการ -->
+    <div class="form">
+        <input id="name" placeholder="ชื่อรายการ">
+
+        <select id="type">
+            <option value="income">รายรับ</option>
+            <option value="expense">รายจ่าย</option>
+        </select>
+
+        <select id="category">
+            <option>🍚 อาหาร</option>
+            <option>🚗 เดินทาง</option>
+            <option>🛍️ ช้อปปิ้ง</option>
+            <option>💼 เงินเดือน</option>
+            <option>📌 อื่นๆ</option>
+        </select>
+
+        <input id="amount" type="number" placeholder="จำนวนเงิน">
+
+        <button onclick="add()">เพิ่มรายการ</button>
+    </div>
+
+    
+    <input class="search" id="search"
+           placeholder="🔍 ค้นหารายการ..."
+           oninput="show()">
+
+    <div class="summary">
+        <div>
+            <b>รายรับ</b>
+            <p id="income">฿0.0</p>
+        </div>
+
+        <div>
+            <b>รายจ่าย</b>
+            <p id="expense">฿0.0</p>
+        </div>
+
+        <div>
+            <b>คงเหลือ</b>
+            <p id="balance">฿0.0</p>
+        </div>
+    </div>
+
+    <h2>📋 ประวัติรายการ</h2>
+
+    <ul id="list"></ul>
+
+    <button class="clear" onclick="clearData()">
+        ล้างข้อมูลทั้งหมด
+    </button>
+
+</div>
+
+<script>
+
+    let data = [];
+
+    function add() {
+
+        let name = document.getElementById("name").value;
+        let type = document.getElementById("type").value;
+        let category = document.getElementById("category").value;
+        let amount = Number(document.getElementById("amount").value);
+
+        if (name == "" || amount <= 0) {
+            alert("กรุณากรอกข้อมูลให้ครบ");
+            return;
+        }
+
+        data.push({
+            id: data.length + 1,
+            name: name,
+            type: type,
+            category: category,
+            amount: amount
+        });
+
+        document.getElementById("name").value = "";
+        document.getElementById("amount").value = "";
+
+        show();
+    }
+
+    function show() {
+
+        let list = document.getElementById("list");
+        let search = document.getElementById("search").value.toLowerCase();
+
+        list.innerHTML = "";
+
+        let income = 0;
+        let expense = 0;
+
+        data.forEach(item => {
+
+            if (item.type == "income") {
+                income += item.amount;
+            } else {
+                expense += item.amount;
+            }
+
+            
+            if (item.name.toLowerCase().includes(search)) {
+
+                let li = document.createElement("li");
+
+                li.innerHTML =
+                    "ID: " + item.id +
+                    " | " + (item.type == "income" ? "รายรับ" : "รายจ่าย") +
+                    " | " + item.category +
+                    " | " + item.name +
+                    " | ฿" + item.amount.toFixed(2);
+
+                list.appendChild(li);
+            }
+        });
+
+       
+        document.getElementById("income").innerText =
+            "฿" + income.toFixed(1);
+
+        document.getElementById("expense").innerText =
+            "฿" + expense.toFixed(1);
+
+        document.getElementById("balance").innerText =
+            "฿" + (income - expense).toFixed(1);
+    }
+
+    
+    function clearData() {
+
+        if (confirm("ต้องการล้างข้อมูลทั้งหมดหรือไม่?")) {
+            data = [];
+            show();
+        }
+    }
+
+</script>
+
+</body>
+</html>
+```
